@@ -1,4 +1,4 @@
-import KaleidoscopeLexer
+import Lexing
 
 private let parseNumber = { @Sendable (machine: inout LexerMachine<Token>) -> Int in
     Int(machine.slice())!

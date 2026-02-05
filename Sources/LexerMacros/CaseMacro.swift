@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import CoreLexer
 import SwiftSyntax
 import SwiftSyntaxMacros
 

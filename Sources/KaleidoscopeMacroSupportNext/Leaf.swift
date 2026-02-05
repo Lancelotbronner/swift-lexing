@@ -39,38 +39,40 @@ public enum CallbackKind: Hashable, Sendable {
     case lambda(closure: ClosureExprSyntax)
 }
 
-public struct Leaf: Hashable, Sendable {
-    public let pattern: Pattern
-    public let priority: Int
-    public let kind: LeafKind
-    public let callback: CallbackKind?
+extension Graph {
+	public struct Leaf: Hashable, Sendable {
+		public let pattern: Pattern
+		public let priority: Int
+		public let kind: LeafKind
+		public let callback: CallbackKind?
 
-    public init(
-        pattern: Pattern,
-        priority: Int,
-        kind: LeafKind,
-        callback: CallbackKind? = nil,
-    ) {
-        self.pattern = pattern
-        self.priority = priority
-        self.kind = kind
-        self.callback = callback
-    }
-}
+		public init(
+			pattern: Pattern,
+			priority: Int,
+			kind: LeafKind,
+			callback: CallbackKind? = nil,
+		) {
+			self.pattern = pattern
+			self.priority = priority
+			self.kind = kind
+			self.callback = callback
+		}
+	}
 
-public struct LeafID: Hashable, Sendable, ExpressibleByIntegerLiteral, Comparable {
-    public typealias IntegerLiteralType = Int
-    public let id: IntegerLiteralType
+	public struct LeafID: Hashable, Sendable, ExpressibleByIntegerLiteral, Comparable {
+		public typealias IntegerLiteralType = Int
+		public let id: IntegerLiteralType
 
-    public init(integerLiteral value: IntegerLiteralType) {
-        id = value
-    }
+		public init(integerLiteral value: IntegerLiteralType) {
+			id = value
+		}
 
-    init(_ id: IntegerLiteralType) {
-        self.id = id
-    }
+		init(_ id: IntegerLiteralType) {
+			self.id = id
+		}
 
-    public static func < (lhs: LeafID, rhs: LeafID) -> Bool {
-        lhs.id < rhs.id
-    }
+		public static func < (lhs: LeafID, rhs: LeafID) -> Bool {
+			lhs.id < rhs.id
+		}
+	}
 }

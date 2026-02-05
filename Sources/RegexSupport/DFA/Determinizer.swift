@@ -15,33 +15,33 @@ import Foundation
 /// that can be reached after consuming the same input prefix.
 private struct NFAStateSet: Hashable {
     /// Ordered set of NFA state IDs (sorted for consistent hashing)
-    private(set) var stateIDs: [NFAStateID]
+    private(set) var stateIDs: [NFA.StateId]
 
     /// Pattern IDs that match in this set
-    private(set) var matchPatterns: [PatternID]
+    private(set) var matchPatterns: [PatternId]
 
     /// Initialize with states
-    init(stateIDs: [NFAStateID] = [], matchPatterns: [PatternID] = []) {
+    init(stateIDs: [NFA.StateId] = [], matchPatterns: [PatternId] = []) {
         self.stateIDs = stateIDs
         self.matchPatterns = matchPatterns
     }
 
     /// Add a state to this set (maintains sorted order)
-    mutating func insert(_ stateID: NFAStateID) {
+    mutating func insert(_ stateID: NFA.StateId) {
         guard !stateIDs.contains(stateID) else { return }
 
         // Insert in sorted order for consistent hashing
-        let insertIndex = stateIDs.firstIndex(where: { $0.id > stateID.id }) ?? stateIDs.endIndex
+        let insertIndex = stateIDs.firstIndex(where: { $0 > stateID }) ?? stateIDs.endIndex
         stateIDs.insert(stateID, at: insertIndex)
     }
 
     /// Check if contains a state
-    func contains(_ stateID: NFAStateID) -> Bool {
+    func contains(_ stateID: NFA.StateId) -> Bool {
         stateIDs.contains(stateID)
     }
 
     /// Add a pattern to this set
-    mutating func addPattern(_ pattern: PatternID) {
+    mutating func addPattern(_ pattern: PatternId) {
         guard !matchPatterns.contains(pattern) else { return }
         matchPatterns.append(pattern)
     }
@@ -81,25 +81,25 @@ struct Determinizer {
     private let nfa: NFA
 
     /// Cache: NFA state set -> DFA state ID (avoid duplicate DFA states)
-    private var stateCache: [NFAStateSet: DFAStateID] = [:]
+    private var stateCache: [NFAStateSet: DFA.StateId] = [:]
 
     /// DFA being built
     private var dfa: DFA
 
     /// Queue of DFA states that need transitions computed
-    private var workQueue: [DFAStateID] = []
+    private var workQueue: [DFA.StateId] = []
 
     /// Byte classes for alphabet reduction
     private let byteClasses: ByteClasses
 
     /// Working set for epsilon closure computation
-    private var workStack: [NFAStateID] = []
+    private var workStack: [NFA.StateId] = []
 
     /// Temporary set for state operations
-    private var tempSet: Set<NFAStateID> = []
+    private var tempSet: Set<NFA.StateId> = []
 
     /// Main entry point: build DFA from NFA
-    static func buildDFA(from nfa: NFA) throws -> DFA {
+    static func buildDFA(from nfa: NFA) throws(DFAConversionError) -> DFA {
         var determinizer = Determinizer(nfa: nfa)
         try determinizer.determinize()
         return determinizer.dfa
@@ -122,11 +122,11 @@ struct Determinizer {
         let startClosure = epsilonClosure(of: startSet)
 
         // Extract starting DFA state
-        let (startDFAID, _) = try getOrCreateDFAState(for: startClosure)
-        dfa.setStartState(startDFAID)
+		let (start, _) = try getOrCreateDFA(for: startClosure)
+        dfa.setStartState(start)
 
         // Add start state to work queue
-        workQueue.append(startDFAID)
+        workQueue.append(start)
 
         // Main loop: process all uncompiled DFA states
         while !workQueue.isEmpty {
@@ -144,14 +144,14 @@ struct Determinizer {
                 let nextNFASet = nextNFAStateSet(from: currentNFASet, byte: representative)
 
                 // Get or create DFA state for this NFA state set
-                let nextDFAID: DFAStateID
+                let nextDFAID: DFA.StateId
                 let isNew: Bool
 
                 if nextNFASet.isEmpty {
-                    nextDFAID = .dead
+                    nextDFAID = 0
                     isNew = false
                 } else {
-                    (nextDFAID, isNew) = try getOrCreateDFAState(for: nextNFASet)
+                    (nextDFAID, isNew) = try getOrCreateDFA(for: nextNFASet)
                 }
 
                 // Set transitions for ALL bytes in this equivalence class
@@ -167,17 +167,17 @@ struct Determinizer {
         }
 
         // Set pattern IDs from NFA
-        let allPatterns = nfa.states.compactMap { state -> PatternID? in
+        let allPatterns = nfa.states.compactMap { state -> PatternId? in
             if case let .match(patternID) = state {
                 return patternID
             }
             return nil
         }
 
-        var uniquePatterns: [PatternID] = []
+        var uniquePatterns: [PatternId] = []
         var seenPatterns = Set<UInt32>()
-        for pattern in allPatterns where !seenPatterns.contains(pattern.id) {
-            seenPatterns.insert(pattern.id)
+        for pattern in allPatterns where !seenPatterns.contains(pattern) {
+            seenPatterns.insert(pattern)
             uniquePatterns.append(pattern)
         }
 
@@ -193,8 +193,8 @@ struct Determinizer {
     /// This phase removes them, reducing memory usage.
     private mutating func pruneUnreachable() {
         // Mark all reachable states via BFS from start state
-        var reachable = Set<DFAStateID>()
-        var queue: [DFAStateID] = [dfa.start]
+        var reachable = Set<DFA.StateId>()
+        var queue: [DFA.StateId] = [dfa.start]
 
         while !queue.isEmpty {
             let stateID = queue.removeFirst()
@@ -203,14 +203,14 @@ struct Determinizer {
             reachable.insert(stateID)
 
             // Add all states reachable from this state
-            let state = dfa.state(stateID)
-            for nextID in state.transitions where !reachable.contains(nextID) {
-                queue.append(nextID)
+            let state = dfa[stateID]
+			for i in state.transitions.indices where !reachable.contains(state.transitions[i]) {
+				queue.append(state.transitions[i])
             }
         }
 
         // Dead state is always considered reachable (even if not explicitly reached)
-        reachable.insert(.dead)
+        reachable.insert(0)
 
         // If all states are reachable, no pruning needed
         if reachable.count == dfa.states.count {
@@ -218,15 +218,15 @@ struct Determinizer {
         }
 
         // Create mapping from old state IDs to new compacted IDs
-        var oldToNew: [DFAStateID: DFAStateID] = [:]
-        var newStates: [DFAState] = []
+        var oldToNew: [DFA.StateId: DFA.StateId] = [:]
+        var newStates: [DFA.State] = []
 
         // Process states in order to maintain dead state at index 0
         for stateID in 0 ..< UInt32(dfa.states.count) {
-            let id = DFAStateID(stateID)
+			let id = DFA.StateId(rawValue: stateID)
             if reachable.contains(id) {
-                oldToNew[id] = DFAStateID(UInt32(newStates.count))
-                newStates.append(dfa.state(id))
+                oldToNew[id] = DFA.StateId(rawValue: UInt32(newStates.count))
+                newStates.append(dfa[id])
             }
         }
 
@@ -238,7 +238,7 @@ struct Determinizer {
                     newStates[i].setTransition(for: byte, to: newNext)
                 } else {
                     // If the next state was pruned, point to dead
-                    newStates[i].setTransition(for: byte, to: .dead)
+                    newStates[i].setTransition(for: byte, to: 0)
                 }
             }
         }
@@ -276,7 +276,7 @@ struct Determinizer {
 
         // DFS to find all epsilon-reachable states
         while let stateID = workStack.popLast() {
-            let nfaState = nfa[stateID]
+			let nfaState = nfa.states[stateID.asIndex]
 
             switch nfaState {
             case let .union(alternatives):
@@ -299,7 +299,7 @@ struct Determinizer {
                 // Match states contribute their pattern
                 result.addPattern(patternID)
 
-            case .byteRange, .sparse, .fail:
+            case .contiguous, .sparse, .fail:
                 // No epsilon transitions for these
                 break
             }
@@ -317,10 +317,10 @@ struct Determinizer {
 
         // For each NFA state in the current set, find transitions for this byte
         for stateID in current.stateIDs {
-            let nfaState = nfa[stateID]
+			let nfaState = nfa.states[stateID.asIndex]
 
             switch nfaState {
-            case let .byteRange(transition):
+            case let .contiguous(transition):
                 if transition.matches(byte) {
                     result.insert(transition.next)
                 }
@@ -354,17 +354,17 @@ struct Determinizer {
     /// Otherwise, creates a new DFA state and caches it.
     ///
     /// Returns (DFA state ID, whether it's newly created)
-    private mutating func getOrCreateDFAState(
+    private mutating func getOrCreateDFA(
         for nfaStates: NFAStateSet,
-    ) throws(DFAConversionError) -> (DFAStateID, Bool) {
+    ) throws(DFAConversionError) -> (DFA.StateId, Bool) {
         // Check cache first
         if let cachedID = stateCache[nfaStates] {
             return (cachedID, false)
         }
 
         // Create new DFA state
-        let dfaState = DFAState(
-            transitions: Array(repeating: .dead, count: 256),
+		let dfaState = DFA.State(
+            transitions: InlineArray(repeating: 0),
             matchPatternIDs: nfaStates.matchPatterns,
         )
         let dfa_id = try dfa.addState(dfaState)

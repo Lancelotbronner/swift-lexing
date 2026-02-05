@@ -36,7 +36,7 @@ public extension NFA {
 
         // Generate nodes and edges
         for (index, state) in states.enumerated() {
-            let stateId = NFAStateID(UInt32(index))
+			let stateId = StateId(rawValue: UInt32(index))
             let nodeId = "s\(index)"
             let isStart = stateId == start
             let (label, nodeColor, nodeShape) = nodeInfo(for: state, at: index, isStart: isStart, format: Format.self)
@@ -52,7 +52,7 @@ public extension NFA {
     }
 
     private func nodeInfo<Format: GraphExportFormatWriter>(
-        for state: NFAState,
+		for state: NFA.State,
         at index: Int,
         isStart: Bool,
         format _: Format.Type,
@@ -60,7 +60,7 @@ public extension NFA {
         let prefix = isStart ? "START " : ""
 
         switch state {
-        case .byteRange:
+        case .contiguous:
             let label = Format.escape("\(prefix)S\(index)")
             return (label, .black, .ellipse)
 
@@ -83,33 +83,33 @@ public extension NFA {
     }
 
     private func writeEdges<Format: GraphExportFormatWriter>(
-        for state: NFAState,
+		for state: NFA.State,
         from nodeId: String,
         output: inout String,
         format _: Format.Type,
     ) {
         switch state {
-        case let .byteRange(transition):
-            let targetNodeId = "s\(transition.next.id)"
+        case let .contiguous(transition):
+            let targetNodeId = "s\(transition.next)"
             let edgeLabel = Format.escape(formatTransition(transition))
             Format.writeLink(&output, from: nodeId, to: targetNodeId, label: edgeLabel)
 
         case let .sparse(transitions):
             for transition in transitions {
-                let targetNodeId = "s\(transition.next.id)"
+                let targetNodeId = "s\(transition.next)"
                 let edgeLabel = Format.escape(formatTransition(transition))
                 Format.writeLink(&output, from: nodeId, to: targetNodeId, label: edgeLabel)
             }
 
         case let .union(alternatives):
             for alt in alternatives {
-                let targetNodeId = "s\(alt.id)"
+                let targetNodeId = "s\(alt)"
                 Format.writeLink(&output, from: nodeId, to: targetNodeId, label: nil)
             }
 
         case let .binaryUnion(first, second):
-            let firstNodeId = "s\(first.id)"
-            let secondNodeId = "s\(second.id)"
+            let firstNodeId = "s\(first)"
+            let secondNodeId = "s\(second)"
             Format.writeLink(&output, from: nodeId, to: firstNodeId, label: nil)
             Format.writeLink(&output, from: nodeId, to: secondNodeId, label: nil)
 
@@ -119,11 +119,11 @@ public extension NFA {
         }
     }
 
-    private func formatTransition(_ transition: Transition) -> String {
-        if transition.start == transition.end {
-            formatByte(transition.start)
+    private func formatTransition(_ transition: Transition<StateId>) -> String {
+		if transition.range.lowerBound == transition.range.upperBound {
+			formatByte(transition.range.lowerBound)
         } else {
-            "\(formatByte(transition.start))-\(formatByte(transition.end))"
+			"\(formatByte(transition.range.lowerBound))-\(formatByte(transition.range.upperBound))"
         }
     }
 

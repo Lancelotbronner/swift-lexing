@@ -260,12 +260,12 @@ public struct Generator {
         return CodeBlockItemListSyntax {
             switch (leaf.kind, callbackOp) {
             case (.skip, nil):
-                "return \(raw: Constants.Types.callbackResult).skip"
+                "return CallbackResult.skip"
             case let (.skip, callback?):
                 "let cb = \(callback) as any \(raw: Constants.Types.skipResultSource)<\(enumType)>"
                 "return cb.convert().asCallbackResult()"
             case let (.caseOnly(caseName), nil):
-                "return \(raw: Constants.Types.callbackResult).emit(\(enumType).\(caseName))"
+                "return CallbackResult.emit(\(enumType).\(caseName))"
             case let (.caseOnly(caseName), callback?):
                 "let _: Void = \(callback)"
                 "return .emit(\(enumType).\(caseName))"
@@ -289,12 +289,12 @@ public struct Generator {
         assert(leafBodies.count == leafIdents.count, "Leaf identifiers and bodies count mismatch")
 
         return try FunctionDeclSyntax(
-            "func \(nameSpace.getAction)(lexer: inout \(raw: Constants.Types.lexerMachine)<\(enumType)>, offset: Int, context: \(nameSpace.keleidoscopeLeaves)?) -> \(raw: Constants.Types.callbackResult)<\(enumType)>",
+            "func \(nameSpace.getAction)(lexer: inout \(raw: Constants.Types.lexerMachine)<\(enumType)>, offset: Int, context: \(nameSpace.keleidoscopeLeaves)?) -> CallbackResult<\(enumType)>",
         ) {
             try GuardStmtSyntax("guard let context else ") {
                 "lexer.endToBoundary(offset: Swift.max(offset, lexer.offset() + 1))"
 
-                "return \(raw: Constants.Types.callbackResult).defaultError"
+                "return CallbackResult.defaultError"
             }
 
             try SwitchExprSyntax("switch context") {

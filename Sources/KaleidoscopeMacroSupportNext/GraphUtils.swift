@@ -1,10 +1,10 @@
 import RegexSupport
 
-func getSpanningStates(from dfa: borrowing DFA, root: DFAStateID) -> [DFAStateID] {
-    var states = Set<DFAStateID>()
+func getSpanningStates(from dfa: borrowing DFA, root: StateId) -> [StateId] {
+    var states = Set<StateId>()
     states.insert(root)
 
-    var exploreStack = [DFAStateID]()
+    var exploreStack = [StateId]()
     exploreStack.append(root)
 
     while let next = exploreStack.popLast() {
@@ -17,7 +17,7 @@ func getSpanningStates(from dfa: borrowing DFA, root: DFAStateID) -> [DFAStateID
     return states.sorted()
 }
 
-func childrenStates(on dfa: borrowing DFA, from currentState: DFAStateID) -> [DFAStateID] {
+func childrenStates(on dfa: borrowing DFA, from currentState: StateId) -> [StateId] {
     (0 ... UInt8.max)
         .map { byte in
             dfa.nextState(currentState, byte: byte)
@@ -37,7 +37,7 @@ extension PatternID {
 
 func getStateType(
     on dfa: borrowing DFA,
-    stateID: DFAStateID,
+    stateID: StateId,
     leaves: borrowing [Leaf],
 ) throws(GraphError) -> StateType {
     // LeafID are the same as PatternID, since they are inserted in the same order

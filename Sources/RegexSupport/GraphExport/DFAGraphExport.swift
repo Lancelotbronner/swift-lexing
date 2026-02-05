@@ -36,7 +36,7 @@ extension DFA {
 
         // Generate nodes and edges
         for (index, state) in states.enumerated() {
-            let stateId = DFAStateID(UInt32(index))
+			let stateId = DFA.StateId(rawValue: UInt32(index))
             let nodeId = "d\(index)"
             let isStart = stateId == start
             let (label, nodeColor, nodeShape) = nodeInfo(
@@ -54,7 +54,7 @@ extension DFA {
     }
 
     private func nodeInfo<Format: GraphExportFormatWriter>(
-        for state: DFAState,
+		for state: DFA.State,
         at index: Int,
         isStart: Bool,
         format _: Format.Type,
@@ -71,28 +71,28 @@ extension DFA {
     }
 
     private func writeEdges<Format: GraphExportFormatWriter>(
-        for state: DFAState,
+		for state: DFA.State,
         from nodeId: String,
         output: inout String,
         format _: Format.Type,
     ) {
         // Group transitions by target state to reduce edge count
-        let groupedTransitions = groupTransitions(state.transitions)
+		let groupedTransitions = groupTransitions(state.transitions.span)
 
         for (targetId, ranges) in groupedTransitions {
             // Skip dead state transitions
-            guard targetId != .dead else { continue }
+            guard targetId != 0 else { continue }
 
-            let targetNodeId = "d\(targetId.id)"
+            let targetNodeId = "d\(targetId)"
             let edgeLabel = Format.escape(formatRanges(ranges))
             Format.writeLink(&output, from: nodeId, to: targetNodeId, label: edgeLabel)
         }
     }
 
     /// Groups consecutive byte values that transition to the same state
-    private func groupTransitions(_ transitions: [DFAStateID]) -> [(DFAStateID, [(UInt8, UInt8)])] {
-        var result: [(DFAStateID, [(UInt8, UInt8)])] = []
-        var currentTarget: DFAStateID?
+    private func groupTransitions(_ transitions: Span<StateId>) -> [(StateId, [(UInt8, UInt8)])] {
+        var result: [(StateId, [(UInt8, UInt8)])] = []
+        var currentTarget: StateId?
         var rangeStart: UInt8 = 0
         var rangeEnd: UInt8 = 0
         var ranges: [(UInt8, UInt8)] = []

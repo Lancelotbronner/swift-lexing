@@ -4,7 +4,7 @@
 //
 //  Created by Larry Zeng on 1/13/26.
 //
-import KaleidoscopeLexer
+import Lexing
 
 @Kaleidoscope
 @skip(/\t| |\n/)

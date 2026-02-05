@@ -4,13 +4,11 @@
 //
 //  Created by Larry Zeng on 1/15/26.
 //
-import CasePaths
 
 /// HIR stands for high-level intermediate representation, specifically for regexes.
 ///
 /// This HIR only contains constructs that can be completed using finite automata.
 /// Therefore, constructs and features that require backtracking or CFG will not be represented here.
-@CasePathable
 public indirect enum HIRKind: Hashable, Sendable {
     public typealias Scalar = Char
     public typealias Scalars = [Scalar]
@@ -81,8 +79,6 @@ public struct Quantification: Hashable, Sendable {
 
 // MARK: CharacterClass
 
-public typealias CharacterClass = RangeSet<HIRKind.Scalar>
-
 extension CharacterClass {
     init(character: Character) {
         let char = Char(character)
@@ -104,6 +100,7 @@ extension CharacterClass {
         }
     }
 }
+public typealias CharacterClass = ClosedRangeSet<HIRKind.Scalar>
 
 extension CharacterClass {
     func isAllAscii() -> Bool {

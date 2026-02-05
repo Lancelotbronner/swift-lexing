@@ -64,7 +64,7 @@ extension Graph {
     }
 
     private mutating func constructEdgeAndLeaf(
-        from dfaLookup: consuming OrderedDictionary<DFAStateID, State>,
+        from dfaLookup: consuming OrderedDictionary<StateId, State>,
     ) {
         for (dfaStateID, state) in dfaLookup {
             let stateType = Result { () throws(GraphError) in
@@ -84,7 +84,7 @@ extension Graph {
             var result: [State: ByteClass] = [:]
             for byte in 0 ... UInt8.max {
                 let nextStateID = dfa.nextState(dfaStateID, byte: byte)
-                guard nextStateID != .dead else {
+                guard nextStateID != 0 else {
                     continue
                 }
 

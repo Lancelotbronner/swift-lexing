@@ -1,4 +1,4 @@
-import KaleidoscopeLexer
+import Lexing
 
 @Kaleidoscope(useStateMachineCodegen: true)
 @skip(/\t| |\n/)

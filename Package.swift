@@ -18,23 +18,20 @@ let package = Package(
 	dependencies: [
 		.package(url: "https://github.com/apple/swift-syntax.git", from: "602.0.0"),
 		.package(url: "https://github.com/apple/swift-collections.git", from: "1.0.5"),
-		.package(url: "https://github.com/swiftlang/swift-experimental-string-processing", revision: "swift-6.1.1-RELEASE"),
-		.package(url: "https://github.com/apple/swift-docc-plugin", from: "1.3.0"),
+		.package(url: "https://github.com/apple/swift-algorithms.git", from: "1.2.0"),
+		.package(url: "https://github.com/swiftlang/swift-experimental-string-processing.git", revision: "swift-6.1.1-RELEASE"),
+		.package(url: "https://github.com/apple/swift-docc-plugin.git", from: "1.3.0"),
 	],
 	targets: [
-		.target(name: "RegexSyntax", dependencies: [
-			.product(name: "ContainersPreview", package: "swift-collections"),
-			.product(name: "BasicContainers", package: "swift-collections"),
-		]),
 		.macro(
 			name: "LexerMacros",
 			dependencies: [
 				.product(name: "SwiftSyntaxMacros", package: "swift-syntax"),
 				.product(name: "SwiftCompilerPlugin", package: "swift-syntax"),
 				.product(name: "OrderedCollections", package: "swift-collections"),
+				.product(name: "Algorithms", package: "swift-algorithms"),
 				.product(name: "_RegexParser", package: "swift-experimental-string-processing"),
 				"CoreLexer",
-				"RegexSyntax",
 			], swiftSettings: [
 				.enableExperimentalFeature("Lifetimes"),
 				.enableExperimentalFeature("InoutLifetimeDependence"),

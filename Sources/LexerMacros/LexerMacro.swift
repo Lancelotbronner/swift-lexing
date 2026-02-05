@@ -31,6 +31,7 @@ public struct LexerMacro: ExtensionMacro {
 		// get enum identity
 		let enumIdent = enumDecl.name.text
 
+		/*
 		// generate graph
 		var graph = Graph()
 
@@ -144,6 +145,8 @@ public struct LexerMacro: ExtensionMacro {
 			lexerConformance.cast(ExtensionDeclSyntax.self),
 			tokenResultConformance.cast(ExtensionDeclSyntax.self)
 		]
+		 */
+		return []
 	}
 }
 

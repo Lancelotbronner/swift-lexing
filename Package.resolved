@@ -1,6 +1,15 @@
 {
-  "originHash" : "0971592439280be0bec3fae5a7ce19b7ef43a36f0b00f6e3648e0d40bbb9f369",
+  "originHash" : "3e23f109bc7f403ba8aeee0bb86b1e9e662760fcf2852779839be36d53cfde7e",
   "pins" : [
+    {
+      "identity" : "swift-algorithms",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-algorithms.git",
+      "state" : {
+        "revision" : "87e50f483c54e6efd60e885f7f5aa946cee68023",
+        "version" : "1.2.1"
+      }
+    },
     {
       "identity" : "swift-argument-parser",
       "kind" : "remoteSourceControl",
@@ -44,6 +53,15 @@
       "state" : {
         "branch" : "swift-6.1.1-RELEASE",
         "revision" : "3a06996805db6dc60c78e1f09738df6f44131805"
+      }
+    },
+    {
+      "identity" : "swift-numerics",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-numerics.git",
+      "state" : {
+        "revision" : "0c0290ff6b24942dadb83a929ffaaa1481df04a2",
+        "version" : "1.1.1"
       }
     },
     {

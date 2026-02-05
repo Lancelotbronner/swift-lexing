@@ -50,10 +50,40 @@ Internally, all regex expressions and token strings are converted into a single 
 
 ## Note 
 
-This package uses an internal Swift package [`_RegexParser`](https://github.com/apple/swift-experimental-string-processing) included in the experimental string processing lib. Please check out the github packe for compatibility. Due to its being experimental, this library can break in the future. 
+This package uses an internal Swift package [`_RegexParser`](https://github.com/apple/swift-experimental-string-processing) included in the experimental string processing lib. Please check out the github packe for compatibility. Due to its being experimental, this library can break in the future.
 
 ## Furture Improvements
 
 - [ ] faster tokenization optomization 
 - [ ] cleaner code generation 
 - [ ] cleaner interface
+
+I'd like to mirror Logos' current API where it would generate the following instead:
+
+```swift
+public extension MyToken {
+	static func lexer(_ content: Substring) -> Lexer<MyToken>
+}
+```
+
+And callbacks would look something like this
+
+```swift
+typealias CallbackForCase = (lex: Lexer<MyToken>) -> LexResult<MyToken>
+
+enum LexResult<Token> {
+	case matched(Token)
+	case skip
+	case error(...)
+}
+```
+
+Where Lexer kind of looks like:
+
+```swift
+struct Lexer<Token: TokenProtocol> {
+	var extras: Token.Extras
+	
+	let source: Substring
+}
+```

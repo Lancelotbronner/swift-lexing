@@ -29,50 +29,47 @@ public struct LexerMacro: ExtensionMacro {
 		let graph = try Graph(build: macroVisitor.leaves)
 		let type = type.trimmed
 
-		if !graph.errors.isEmpty {
-			for error in graph.errors {
-				switch error {
-				case let .multipleLeavesWithSamePriority(leafIDs, priority: priority):
-					let leaves = leafIDs.sorted().map { leafID in
-						macroVisitor.leaves[leafID.asIndex].pattern.description
-					}
-					for leafID in leafIDs {
-						let leafSource = macroVisitor.leaves[leafID.asIndex].pattern.source
-						context.diagnose(.init(
-							node: leafSource,
-							message: GraphDiagnostic.multipleLeavesWithSamePriority(leaves, priority: priority),
-						))
-					}
-				}
-			}
-			throw KaleidoscopeError.graphCompositionError
-		}
-
-		#if StateMachineCodegen
-			let useStateMachineCodeGenDefault = true
-		#else
-			let useStateMachineCodeGenDefault = false
-		#endif
-
-		let config = Generator.Config(
-			useStateMachineCodeGen: macroVisitor.config.useStateMachineCodegen ?? useStateMachineCodeGenDefault,
-		)
-		var generator = Generator(
-			enumType: type,
-			config: config,
-			graph: graph,
-			context: context,
-		)
+//		if !graph.errors.isEmpty {
+//			for error in graph.errors {
+//				switch error {
+//				case let .multipleLeavesWithSamePriority(leafIDs, priority: priority):
+//					let leaves = leafIDs.sorted().map { leafID in
+//						macroVisitor.leaves[leafID.asIndex].pattern.description
+//					}
+//					for leafID in leafIDs {
+//						let leafSource = macroVisitor.leaves[leafID.asIndex].pattern.source
+//						context.diagnose(.init(
+//							node: leafSource,
+//							message: GraphDiagnostic.multipleLeavesWithSamePriority(leaves, priority: priority),
+//						))
+//					}
+//				}
+//			}
+//			throw KaleidoscopeError.graphCompositionError
+//		}
+//
+//		#if StateMachineCodegen
+//			let useStateMachineCodeGenDefault = true
+//		#else
+//			let useStateMachineCodeGenDefault = false
+//		#endif
+//
+//		let config = Generator.Config(
+//			useStateMachineCodeGen: macroVisitor.config.useStateMachineCodegen ?? useStateMachineCodeGenDefault,
+//		)
+//		var generator = Generator(
+//			enumType: type,
+//			config: config,
+//			graph: graph,
+//			context: context,
+//		)
 
 		return try [
-			ExtensionDeclSyntax("extension \(type): \(raw: Constants.Types.lexerTokenProtocol)") {
-				"public typealias Source = String" // TODO: allow this to be customizable
-				"public typealias UserError = Never" // TODO: allow user to customize Error type
-
+			ExtensionDeclSyntax("extension \(type): TokenProtocol") {
 				try FunctionDeclSyntax(
-					"public static func lex(_ lexer: inout \(raw: Constants.Types.lexerMachine)<\(type)>) -> \(type).\(Constants.Types.lexerOutput)?",
+					"public static func lex(_ lex: inout Lexer<Self>) throws(LexingError<Self>) -> Self?",
 				) {
-					try generator.generateLex()
+//					try generator.generateLex()
 				}
 			},
 		]

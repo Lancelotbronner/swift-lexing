@@ -68,9 +68,9 @@ extension Graph {
 		graph.root = dfaLookup[dfaStartId]! // start is guaranteed to be present
 		graph.states = .init(repeating: .init(), count: dfaLookup.count)
 
-		graph.constructEdgeAndLeaf(from: dfaLookup)
-		graph.resolveEarlyMatch()
-		graph.pruneUnreachable()
+//		graph.constructEdgeAndLeaf(from: dfaLookup)
+//		graph.resolveEarlyMatch()
+//		graph.pruneUnreachable()
 
 		self = graph
 	}

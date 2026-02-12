@@ -60,7 +60,7 @@ struct ThompsonBuilder {
 		patternId = nil
 	}
 
-	// MARK: - NFAState Creation
+	// MARK: - NFA.State Creation
 
 	/// Allocates a new state ID without adding a state
 	private mutating func allocate() throws(NFAConstructionError) -> NFA.StateId {

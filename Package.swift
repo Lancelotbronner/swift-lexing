@@ -53,6 +53,11 @@ let package = Package(
 				.enableExperimentalFeature("InoutLifetimeDependence"),
 			]),
 		.target(name: "Lexing", dependencies: ["LexerMacros"]),
+		.testTarget(name: "RegexTests", dependencies: [
+			.product(name: "CustomDump", package: "swift-custom-dump"),
+			"RegexSupport",
+			"LexerMacros",
+		]),
 		.testTarget(
 			name: "LexerTests",
 			dependencies: [

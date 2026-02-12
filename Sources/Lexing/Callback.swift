@@ -1,5 +1,5 @@
 //
-//  Result.swift
+//  Callback.swift
 //  swift-lexer
 //
 //  Created by Christophe Bronner on 2026-02-05.
@@ -8,7 +8,7 @@
 /// A callback's decision.
 public enum CallbackResult<Token: TokenProtocol> {
 	case emit(Token)
-	case fail(LexingError<Token.Failure>)
+	case fail(LexingError<Token>)
 	case skip
 }
 

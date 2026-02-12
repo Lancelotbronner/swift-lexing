@@ -101,7 +101,7 @@ public extension Lexer {
 }
 
 public extension Lexer {
-	typealias Error = LexingError<Token.Failure>
+	typealias Error = LexingError<Token>
 	typealias Element = Result<Token, Error>
 
 	@_transparent
@@ -157,7 +157,7 @@ public extension Lexer {
 	}
 
 	@inlinable
-	mutating func _expect(_ str: String) throws(LexingError<Token.Failure>) {
+	mutating func _expect(_ str: String) throws(LexingError<Token>) {
 		guard remainder.starts(with: str) else {
 			throw .unexpected(expected: str, got: remainder.prefix(str.count))
 		}

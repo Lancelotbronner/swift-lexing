@@ -98,12 +98,12 @@ class KaleidoscopeMacroVisitor: SyntaxVisitor {
 	}
 
 	private func extractMacroConfiguration(_ node: EnumDeclSyntax) {
-		let kaleidoscopeAttributes = getMacroAttributes(from: node.attributes, of: [Constants.Macro.kaleidoscope])
+		let kaleidoscopeAttributes = getMacroAttributes(from: node.attributes, of: ["Lexer"])
 		guard kaleidoscopeAttributes.count <= 1 else {
 			for (attribute, attributeName) in kaleidoscopeAttributes {
 				errors.append(.init(
 					node: attribute,
-					message: MacroInfoError.multipleMacroDeclaration(macro: attributeName.qualifiedName),
+					message: MacroInfoError.multipleMacroDeclaration(macro: attributeName),
 				))
 			}
 			return
@@ -133,7 +133,7 @@ class KaleidoscopeMacroVisitor: SyntaxVisitor {
 	private func extractSkipLeaves(_ node: EnumDeclSyntax) {
 		for (attribute, _) in getMacroAttributes(
 			from: node.attributes,
-			of: [Constants.Macro.skip],
+			of: ["Skip"],
 		) {
 			do {
 				let leaf = try synthesizeSkipLeaf(attribute: attribute).get()
@@ -152,14 +152,14 @@ class KaleidoscopeMacroVisitor: SyntaxVisitor {
 	override func visit(_ node: EnumCaseDeclSyntax) -> SyntaxVisitorContinueKind {
 		let regexOrTokenMacros = getMacroAttributes(
 			from: node.attributes,
-			of: [Constants.Macro.regex, Constants.Macro.token, Constants.Macro.skip],
+			of: ["Token", "Skip"],
 		)
 
 		guard regexOrTokenMacros.count <= 1 else {
 			for (attribute, attributeName) in regexOrTokenMacros {
 				errors.append(.init(
 					node: attribute,
-					message: MacroInfoError.multipleMacroDeclaration(macro: attributeName.qualifiedName),
+					message: MacroInfoError.multipleMacroDeclaration(macro: attributeName),
 				))
 			}
 			return .skipChildren
@@ -222,7 +222,7 @@ class KaleidoscopeMacroVisitor: SyntaxVisitor {
 	private func synthesizeLeaf(
 		attribute: AttributeSyntax,
 		on caseDecl: EnumCaseDeclSyntax,
-		macro: PackageEntity,
+		macro: String,
 	) -> Result<Leaf, MacroInfoError> {
 		let arguments = Result { () throws(MacroInfoError) in
 			try parseMacroArguments(from: attribute)
@@ -249,7 +249,7 @@ class KaleidoscopeMacroVisitor: SyntaxVisitor {
 			}
 
 		let enumCaseKind = Result { () throws(MacroInfoError) in
-			return macro == Constants.Macro.skip ? .skip : try getEnumCaseKind(caseDecl)
+			return macro == "Skip" ? .skip : try getEnumCaseKind(caseDecl)
 		}
 
 		return arguments.together(with: pattern, enumCaseKind) { arguments, pattern, enumCaseKind in
@@ -264,12 +264,12 @@ class KaleidoscopeMacroVisitor: SyntaxVisitor {
 
 	private func parseMacroArguments(from attribute: AttributeSyntax) throws(MacroInfoError) -> MacroArguments {
 		guard let arguments = attribute.arguments?.as(LabeledExprListSyntax.self) else {
-			throw MacroInfoError.invalidMacroArgument(reason: "@regex/token/skip must have an argument list")
+			throw MacroInfoError.invalidMacroArgument(reason: "@\(attribute.attributeName) must have an argument list")
 		}
 
 		var argumentIterator = arguments.makeIterator()
 		guard let regexArgument = argumentIterator.next() else {
-			throw MacroInfoError.invalidMacroArgument(reason: "@regex/token/skip must have at least one argument")
+			throw MacroInfoError.invalidMacroArgument(reason: "@\(attribute.attributeName) must have at least one argument")
 		}
 
 		let patternKind: PatternKind
@@ -282,7 +282,7 @@ class KaleidoscopeMacroVisitor: SyntaxVisitor {
 			source = stringLiteral
 		} else {
 			throw MacroInfoError.invalidMacroArgument(
-				reason: "The argument to @regex/token/skip only accept regex literals or string literals",
+				reason: "The argument to @\(attribute.attributeName) only accept regex literals or string literals",
 			)
 		}
 		var priority: Int?
@@ -343,10 +343,9 @@ class KaleidoscopeMacroVisitor: SyntaxVisitor {
 	@discardableResult
 	private func getMacroAttributes(
 		from attributes: AttributeListSyntax,
-		of macro: [PackageEntity],
-	) -> [(attribute: AttributeSyntax, macro: PackageEntity)] {
-		let allowedNames = Set([macro.map(\.name), macro.map(\.qualifiedName)].joined())
-		let kaleidoscopeAttributes = attributes
+		of allowedNames: Set<String>,
+	) -> some Collection<(attribute: AttributeSyntax, name: String)> {
+		attributes.lazy
 			.compactMap { attribute in
 				switch attribute {
 				case let .attribute(attribute):
@@ -355,23 +354,13 @@ class KaleidoscopeMacroVisitor: SyntaxVisitor {
 						return (attribute, attributeName)
 					}
 				case .ifConfigDecl:
-					errors.append(.init(
+					self.errors.append(.init(
 						node: attribute,
 						message: MacroInfoError.processingIfConfigDecl,
 					))
 				}
-
 				return nil
 			}
-
-		return kaleidoscopeAttributes.compactMap { attribute, attributeName in
-			macro
-				.first { macro in
-					macro.name == attributeName || macro.qualifiedName == attributeName
-				}
-				.map { macro in
-					(attribute, macro)
-				}
-		}
+			.filter { allowedNames.contains($0.name) }
 	}
 }

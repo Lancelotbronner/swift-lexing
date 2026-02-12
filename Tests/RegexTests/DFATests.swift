@@ -7,7 +7,7 @@
 
 import Testing
 import Foundation
-@testable import RegexSupport
+import RegexSupport
 
 // MARK: - DFA Test Helpers
 
@@ -149,7 +149,7 @@ private func assertMatches(_ inputs: MatchInput..., on dfa: borrowing DFA) {
 
 private func dfa(from hir: HIRKind) throws -> DFA {
     let nfa = try NFA.build(from: hir)
-    return try Determinizer.buildDFA(from: nfa)
+	return try DFA.build(from: nfa)
 }
 
 // MARK: - DFA Construction Tests

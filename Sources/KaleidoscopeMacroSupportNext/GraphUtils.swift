@@ -25,7 +25,7 @@ func childrenStates(on dfa: borrowing DFA, from currentState: StateId) -> [State
     // TODO: integrate EOI when we have look
 }
 
-extension PatternID {
+extension PatternId {
     var asIndex: Int {
         Int(id)
     }
@@ -40,7 +40,7 @@ func getStateType(
     stateID: StateId,
     leaves: borrowing [Leaf],
 ) throws(GraphError) -> StateType {
-    // LeafID are the same as PatternID, since they are inserted in the same order
+    // LeafID are the same as PatternId, since they are inserted in the same order
     let leaves: [(leafID: LeafID, leafPriority: Int)] = dfa
         .matchingPatterns(stateID)
         .map { patternId in

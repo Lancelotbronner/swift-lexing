@@ -4,7 +4,8 @@
 //
 //  Created by Larry Zeng on 1/16/26.
 //
-@testable import RegexSupport
+
+import RegexSupport
 import Testing
 
 // MARK: - Helper Functions

@@ -5,7 +5,7 @@
 //  Created by Larry Zeng on 1/15/26.
 //
 
-@testable import RegexSupport
+import RegexSupport
 import Testing
 
 @Suite("RangeSet Tests")

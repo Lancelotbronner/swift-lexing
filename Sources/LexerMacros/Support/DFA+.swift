@@ -37,7 +37,7 @@ extension DFA {
 		stateID: StateId,
 		leaves: borrowing [Leaf],
 	) throws(GraphError) -> Graph.Accept {
-		// LeafID are the same as PatternID, since they are inserted in the same order
+		// LeafID are the same as PatternId, since they are inserted in the same order
 		let leaves: [(leafID: LeafId, leafPriority: Int)] = self
 			.matchingPatterns(stateID)
 			.map { patternId in

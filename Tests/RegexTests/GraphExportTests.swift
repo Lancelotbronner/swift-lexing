@@ -1,6 +1,6 @@
 import _RegexParser
-@testable import LexerMacros
-@testable import RegexSupport
+import LexerMacros
+import RegexSupport
 import SnapshotTesting
 import SwiftSyntax
 import Testing

@@ -25,7 +25,6 @@ public enum Constants {
         public static let kaleidoscope = PackageEntity(name: "Lexer")
         public static let regex = PackageEntity(name: "Token")
         public static let token = PackageEntity(name: "Token")
-        public static let skip = PackageEntity(name: "Skip")
     }
 
     public enum MacroArgument {

@@ -9,7 +9,7 @@
 ///
 /// This NFA operates on individual bytes, with Unicode characters encoded as UTF-8 sequences.
 /// For example, the character 'é' (U+00E9) becomes a two-state sequence matching bytes 0xC3 0xA9.
-public struct NFA {
+public struct NFA: Equatable {
 	/// All states in the NFA.
 	public var states: [State] = []
 	/// The starting state of the NFA
@@ -17,7 +17,7 @@ public struct NFA {
 }
 
 public extension NFA {
-	struct StateId: Hashable, Comparable, Sendable {
+	struct StateId: Hashable, Comparable, ExpressibleByIntegerLiteral, Sendable {
 		@usableFromInline
 		let rawValue: UInt32
 	}
@@ -47,6 +47,11 @@ public extension NFA {
 
 public extension NFA.StateId {
 	static let none = Self(rawValue: .max)
+
+	@inlinable @_transparent
+	init(integerLiteral value: UInt32) {
+		rawValue = value
+	}
 
 	@inlinable @_transparent
 	static func < (lhs: Self, rhs: Self) -> Bool {

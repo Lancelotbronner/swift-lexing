@@ -4,7 +4,7 @@ import CompilerPluginSupport
 import PackageDescription
 
 let package = Package(
-	name: "swift-lexer",
+	name: "swift-lexing",
 	platforms: [
 		.macOS(.v26),
 		.iOS(.v26),
